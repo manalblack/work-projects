@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import PDFDocument from 'pdfkit';
 import { supabase } from '../databaseConnection.js';
-
+import {Jimp, JimpMime} from 'jimp';
 
 
 const siteUrl = process.env.SITE_URL;
@@ -22,6 +22,15 @@ async function createImageBuffer(url) {
 async function generateSinglePdf({ customerName, ticketId, verifyUrl, type, eventName, imageBuffer, location, date }) {
   return new Promise(async (resolve, reject) => {
     try {
+
+
+
+      const image = await Jimp.read(imageBuffer);
+      const optimizedImageBuffer = await image
+          .resize({ w: 600, h: 600 }) 
+        //   .quality(70)      
+          .getBuffer(JimpMime.jpeg, {quality: 50});
+
       const isVip = type.toLowerCase() === 'vip';
       const ticketTypeColor = isVip ? '#fbbf24' : '#2563eb';
 
@@ -41,7 +50,7 @@ async function generateSinglePdf({ customerName, ticketId, verifyUrl, type, even
       doc.on('error', (err) => reject(err));
 
       // Background Image
-      doc.image(imageBuffer, 0, 0, { width: doc.page.width, height: doc.page.height });
+      doc.image(optimizedImageBuffer, 0, 0, { width: doc.page.width, height: doc.page.height });
 
       // Dark Overlay
       doc.save().rect(0, 0, doc.page.width, doc.page.height).fillColor('#000000').fillOpacity(0.4).fill().restore();
