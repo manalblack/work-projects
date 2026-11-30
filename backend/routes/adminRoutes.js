@@ -341,27 +341,31 @@ router.patch('/edit-event/:eventId', async (req, res) => {
 })
 
 router.delete('/delete-event/:eventId', async (req, res) => {
+
     const {eventId} = req.params;
-    console.log(eventId);
+    console.log('Deleting route hit', eventId);
     try {
         // get the image first, to know which row to delete from the bucket
         const { data: event } = await supabase
-        .from('events')
-        .select('image')
+        .from('translated_events')
+        .select('cover_image')
         .eq('id', eventId)
         .single();
 
+        console.log('after trying to delete event', event);
+        
+
         // delete the event from the table
         const { error: dbError } = await supabase
-        .from('events')
+        .from('translated_events')
         .delete()
         .eq('id', eventId);
 
         if (dbError) throw dbError;
 
         // delete the image from the bucket 
-        if (event?.image) {
-            const fileName = event.image.split('/').pop(); // Extracts filename from URL
+        if (event?.cover_image) {
+            const fileName = event.cover_image.split('/').pop(); // Extracts filename from URL
             console.log(fileName);
             await supabase.storage
             .from('events_images')
@@ -373,6 +377,7 @@ router.delete('/delete-event/:eventId', async (req, res) => {
 
 
     } catch (error) {
+        console.log('Error when trying to delete event from database', error);
         
     }
 

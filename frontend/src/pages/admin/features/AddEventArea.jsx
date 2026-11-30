@@ -21,6 +21,7 @@ import imageCompression from 'browser-image-compression';
 
 
 export default function AddEventArea() {
+
   const { isRtl } = useOutletContext(); // Pull language state from parent Dashboard outlet
 
   const [loading, setLoading] = useState(false);
@@ -83,7 +84,7 @@ export default function AddEventArea() {
   const compressImage = async (file) => {
   
     const options = {
-      maxSizeMB: 0.8,          // Aim for 1MB
+      maxSizeMB: 0.5,          // Aim for 1MB
       maxWidthOrHeight: 1280, // Resize if it's a massive 4K photo
       useWebWorker: true     // Keeps the UI from freezing during compression
     }
