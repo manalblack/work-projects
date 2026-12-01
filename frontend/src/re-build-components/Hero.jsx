@@ -6,11 +6,36 @@ import TourInfoModal from './TourInfoModal';
 
 // Testing dark background with the client
 
-export default function Hero({ isRtl, fadeIn, staggerContainer }) {
+/*
 
-  // TODO: make the hero image, make it the first ever tour with two buttons
+  Fetched object shape
+
+cover_image: "https://yezaymucpmnzguaoftrc.supabase.co/storage/v1/object/public/tours_images/tourCover-1796069859089-yankari-room.png"
+created_at: "2026-11-30T20:17:46.668034+00:00"
+description: {ar: 'وصف اختبار 1 تعديل بسيط', en: 'test tour 1 dscription minor edit'}
+duration_days: "12"
+early_birds: {ngn: 300000, sar: 1000}
+end_date: "2026-11-30"
+family_couples: {ngn: 480000, sar: 1600}
+gallery_images: (3) ['https://yezaymucpmnzguaoftrc.supabase.co/storage/v…images/tourGallery-1796069861502-yankari-room.png', 'https://yezaymucpmnzguaoftrc.supabase.co/storage/v…llery-1796069863328-rudi_nel-namibia-10183496.jpg', 'https://yezaymucpmnzguaoftrc.supabase.co/storage/v…es/tourGallery-1796069864039-red-velvet-piece.png']
+id: "5f99bc88-4e17-4e3b-974a-10f7a16746df"
+inclusions: (6) [{…}, {…}, {…}, {…}, {…}, {…}]
+individual_room: {ngn: 450000, sar: 1400}
+late_booking: {ngn: 420000, sar: 1300}
+location: {ar: 'كادونا', en: 'Kaduna'}
+start_date: "2026-11-18"
+title: {ar: 'اختبار 1', en: 'test tour 1'}
+
+*/
+
+
+
+export default function Hero({ isRtl, fadeIn, staggerContainer, tour }) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  console.log(tour);
+  
 
 
   // Hero Featured Tour Data Object
@@ -153,7 +178,7 @@ export default function Hero({ isRtl, fadeIn, staggerContainer }) {
             <div className="relative mx-auto w-full max-w-md lg:max-w-none">
               <div className="relative z-10 overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl lg:shadow-2xl border-2 sm:border-4 border-white">
                 <img 
-                  src="yankari-cover.png" 
+                  src={tour.cover_image} 
                   alt="Troviesta luxury destination" 
                   className="h-[480px] lg:h-[420px] w-full object-cover" 
                 />
@@ -166,7 +191,7 @@ export default function Hero({ isRtl, fadeIn, staggerContainer }) {
                     </p>
                     {/* TODO: ask the client what to add here */}
                     <p className="font-bold text-neutral-950 text-sm sm:text-base mt-0.5">
-                      {isRtl ? 'محمية يانكاري' : 'Yankari sanctuary'}
+                      {isRtl ? tour.title['ar'] : tour.title['en']}
                     </p>
                       <div className='flex flex-row gap-3 rounded-lg bg- mt-3'>
                         {/* <button className='bg-white text-forestGreen font-semibold py-0.5 px-4 rounded-xl shadow-md border border-forestGreen hover:bg-forestGreen hover:text-white active:scale-85 transition-all duration-300 ease-in-out'>
@@ -198,6 +223,7 @@ export default function Hero({ isRtl, fadeIn, staggerContainer }) {
           heroTour={heroTour}
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
+          tour={tour}
         />
       )}
 

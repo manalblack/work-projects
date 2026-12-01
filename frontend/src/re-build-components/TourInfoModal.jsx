@@ -30,7 +30,7 @@ import PriceOption from './PricingOption';
 
 // Inside your main component:
 
-export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, isRtl}) {
+export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, isRtl, tour}) {
 
     const [currentImgIndex, setCurrentImgIndex] = useState(0);
 
@@ -57,12 +57,12 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
         }
     ]
 
-    console.log(heroTour);
+    console.log(tour);
     
 
     // Determine image list (checks heroTour.gallery, falls back to testTourImages or single heroTour.image)
-    const tourImages = heroTour?.gallery?.length 
-    ? heroTour.gallery 
+    const tourImages = tour?.gallery_images?.length 
+    ? heroTour.gallery_images 
     : testTourImages;
 
     // Reset active photo when modal opens
@@ -80,6 +80,13 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
 
     // Change this array to a more appropriate name
     
+    const formatNaira = (amount) => {
+    if (isNaN(amount) || amount === null) return '0';
+    
+    return Number(amount).toLocaleString('en-NG', {
+        maximumFractionDigits: 0,
+    });
+    }
 
     // Swiping physics for touch devices
     const swipeConfidenceThreshold = 10000;
@@ -115,7 +122,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                 <AnimatePresence mode="wait">
                 <motion.img
                     key={currentImgIndex}
-                    src={typeof tourImages[currentImgIndex] === 'string' ? tourImages[currentImgIndex] : tourImages[currentImgIndex].url}
+                    src={typeof tour.gallery_images[currentImgIndex] === 'string' ? tour.gallery_images[currentImgIndex] : tourImages[currentImgIndex].url}
                     alt={heroTour.title}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 0.85 }}
@@ -147,7 +154,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                 </button>
 
                 {/* Desktop Navigation Arrows */}
-                {tourImages.length > 1 && (
+                {tour.gallery_images.length > 1 && (
                 <>
                     <button
                     onClick={prevImage}
@@ -166,20 +173,24 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
 
                 {/* Title & Location Overlay */}
                 <div className="absolute bottom-14 left-6 right-6 text-white z-10 pointer-events-none">
+
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 mb-1">
                     <MapPin className="w-3.5 h-3.5 text-forestGreen" />
-                    {heroTour.location && <span>{heroTour.location}</span>}
+                    <span>
+                        {isRtl ? tour.location['ar'] : tour.location['en']}
+                    </span>
                 </div>
+
                 <h3 className="md:text-2xl text-md font-extrabold tracking-tight">
-                    {heroTour.title}
+                    {isRtl ? tour.title['ar'] : tour.location['en']}
                 </h3>
                 </div>
 
                 {/* Catalogue Thumbnail Strip at Bottom of Header */}
-                {tourImages.length > 1 && (
+                {tour.gallery_images.length > 1 && (
                 <div className="bg-amber-00 absolute bottom-3 inset-x-6 z-20 flex items-center justify-between gap-2">
                     <div className="bg-amber-00 w-full flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1">
-                    {tourImages.map((img, idx) => {
+                    {tour.gallery_images.map((img, idx) => {
                         const imgUrl = typeof img === 'string' ? img : img.url;
                         return (
                         <button
@@ -203,7 +214,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
 
                     {/* Counter Pill */}
                     <span className="text-[10px] font-bold text-neutral-200 bg-black/60 px-2.5 py-1 rounded-full backdrop-blur-md flex-shrink-0">
-                    {currentImgIndex + 1} / {tourImages.length}
+                    {currentImgIndex + 1} / {tour.gallery_images.length}
                     </span>
                 </div>
                 )}
@@ -223,7 +234,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                         {isRtl ? 'تاريخ البداية والنهاية' : 'Start & End Date'}
                     </p>
                     <p className="text-xs font-bold text-neutral-800">
-                        {heroTour.startDate} – {heroTour.endDate}
+                        {tour.start_date} – {tour.end_date}
                     </p>
                     </div>
                 </div>
@@ -243,21 +254,21 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                         <div>
                             <PriceOption 
                             tourName={heroTour.title}
-                            price={`₦${heroTour.earlyPricingN} -- SAR${heroTour.earlyPricingR}`}
+                            price={`₦${tour.early_birds['ngn']} -- SAR${tour.early_birds['sar']}`}
                             packageType={isRtl? 'الحجز المسبق للفرد' : 'Early birds'}
                             currency='$' />
                         </div>
                         <span className="text- font-extrabold text-forestGreen">
-                            ₦{heroTour.earlyPricingN}
+                            ₦{formatNaira(tour.early_birds['ngn'])}
                         </span>
                             ---
                         {/* <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.earlyPricingR}</span> */}
-                        {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{heroTour.earlyPricingR}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.latePricingR}</span>}
+                        {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{tour.early_birds['sar']}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{tour.early_birds['sar']}</span>}
                     </div>
                     </div>
 
                     <div className='flex flex-col gap-2 mt-1'>
-                        <p>{isRtl ? 'الحجز المتأخر للفرد من 10 نوفمبر' : 'Late booking from 10th NOV'}</p>
+                        <p>{isRtl ? 'الحجز المتأخر للفرد' : 'Late booking'}</p>
                         {/* <p className="text- font-extrabold text-forestGreen">
                             ₦{heroTour.latePricingN} --- ${heroTour.latePricingR}
                         </p> */}
@@ -265,15 +276,15 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                                 <div>
                                     <PriceOption 
                                     tourName={heroTour.title}
-                                    price={`₦${heroTour.latePricingN} -- SAR${heroTour.latePricingR}`}
+                                    price={`₦${tour.late_booking['en']} -- SAR${tour.late_booking['sar']}`}
                                     packageType={isRtl? 'الحجز المتأخر للفرد' : 'Early birds'}
                                     currency='$' />
                                 </div>
                             <span className="text- font-extrabold text-forestGreen">
-                                ₦{heroTour.latePricingN}
+                                ₦{formatNaira(tour.late_booking['ngn'])}
                             </span>
                                 ---
-                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{heroTour.latePricingR}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.latePricingR}</span>}
+                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{tour.late_booking['sar']}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{tour.late_booking['sar']}</span>}
                         </div>
                     </div>
 
@@ -286,16 +297,16 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                             <div>
                                 <PriceOption 
                                 tourName={heroTour.title}
-                                price={`₦${heroTour.familyPricingN} -- SAR${heroTour.familyPricingR}`}
+                                price={`₦${tour.family_couples['ngn']} -- SAR${tour.family_couples['sar']}`}
                                 packageType={isRtl? 'عائلة / كبلز' : 'Families / Couples(3)'}
                                 currency='$' />
                             </div>
                             <span className="text- font-extrabold text-forestGreen">
-                                ₦{heroTour.familyPricingN}
+                                ₦{formatNaira(tour.family_couples['ngn'])}
                             </span>
                                 ---
                             {/* <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.familyPricingR}</span> */}
-                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{heroTour.familyPricingR}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.latePricingR}</span>}
+                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{tour.family_couples['sar']}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{tour.family_couples['sar']}</span>}
                         </div>
 
                     </div>
@@ -309,16 +320,16 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                             <div>
                                 <PriceOption 
                                 tourName={heroTour.title}
-                                price={`₦${heroTour.soloRoomN} -- SAR${heroTour.soloRoomR}`}
+                                price={`₦${tour.individual_room['ngn']} -- SAR${tour.individual_room['sar']}`}
                                 packageType={isRtl? 'غرفة خاصة للشخص' : 'Private room / individual'}
                                 currency='$' />
                             </div>
                             <span className="text- font-extrabold text-forestGreen">
-                                ₦{heroTour.soloRoomN}
+                                ₦{formatNaira(tour.individual_room['ngn'])}
                             </span>
                                 ---
                             {/* <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.soloRoomR}</span> */}
-                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{heroTour.soloRoomR}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{heroTour.latePricingR}</span>}
+                            {isRtl ? <span className="flex text- font-extrabold text-forestGreen">{tour.individual_room['sar']}<SaudiRiyal className='size-4'/></span> : <span className="flex text- font-extrabold text-forestGreen"><SaudiRiyal className='size-4'/>{tour.individual_room['sar']}</span>}
                              
                         </div>
                     </div>
@@ -333,7 +344,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                     {isRtl ? 'وصف الجولة' : 'Tour Description'}
                 </h4>
                 <p className="text-sm text-neutral-600 leading-relaxed font-normal">
-                    {heroTour.description}
+                    {isRtl ?  tour.description['ar'] : tour.description['en']}
                 </p>
                 </div>
 
@@ -343,10 +354,12 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                     {isRtl ? 'أبرز مميزات الجولة' : 'Tour Highlights'}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {heroTour.highlights.map((item, idx) => (
+                    {tour.inclusions.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-2 text-xs font-semibold text-neutral-700">
                         <CheckCircle2 className="w-4 h-4 text-forestGreen flex-shrink-0" />
-                        <span>{item}</span>
+                        <span>
+                            {isRtl ? item['ar'] : item['en']}
+                        </span>
                     </div>
                     ))}
                 </div>

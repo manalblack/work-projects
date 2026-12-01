@@ -214,7 +214,7 @@ const SERVICES_SUMMARY = [
   },
 ];
 
-export default function TourismServices({ isRtl = false }) {
+export default function TourismServices({ isRtl = false, tour }) {
 
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);

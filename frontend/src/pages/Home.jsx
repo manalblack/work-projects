@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -32,6 +32,10 @@ import TourismServices from '../re-build-components/TourismServices';
 import FounderVisionSection from '../re-build-components/FounderVisionSection';
 import Layout from '../layouts/Layout';
 import { useLanguage } from '../hooks/LanguageContext';
+import axios from 'axios'
+import Loading from '../components/Loading';
+
+// Fetch tours and events Here, Then do it in each page individually 
 
 // Animation Variants
 const fadeIn = {
@@ -63,13 +67,39 @@ const hoverCard = {
 
 export default function Home() {
 
-  // const [currentLang, setCurrentLang] = useState(lang);
-  
-  // const isRtl = currentLang === 'ar';
+  const [tour, setTour] = useState([]);
+  const [heroTour, setHeroTour] = useState(null)
+  const [loading, setLoading] = useState(true);
 
-  // const toggleLanguage = (newLang) => {
-  //   setCurrentLang(newLang);
-  // };
+
+  const API_URL = import.meta.env.VITE_API_URL;
+
+
+  useEffect(() => {
+
+    const fetchTour = async () => {
+
+      try {
+        // const response = await axios.post(`${API_URL}/admin/add-translated-events`, newEvent);
+        const response = await axios.get(`${API_URL}/admin/all-tours`)
+
+        console.log(response);
+
+        if(response.status === 200) {
+          setTour(response.data);
+          setHeroTour(response.data[0])
+          setLoading(false);
+        } 
+      } catch (error) {
+        console.log('Error when trying to fetch tours from database', error);
+        
+      }
+    }
+
+    fetchTour()
+
+
+  }, [])
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
@@ -86,6 +116,12 @@ export default function Home() {
     'areaServed': 'Worldwide',
     'inLanguage': lang
   };
+
+
+  if(loading) {
+    return <Loading />
+  }
+
 
   return (
     <>
@@ -114,20 +150,19 @@ export default function Home() {
       </script>
 
       <Layout activeRoute='/' isRtl={isRtl} onToggleLanguage={toggleLanguage}>
-        <div className="flex flex-col mt-20 lg:mt-0 w-full">
-            
-          {/* 2. Hero Section */}
-          <Hero isRtl={isRtl} fadeIn={fadeIn} staggerContainer={staggerContainer} />
 
-          <TourismServices isRtl={isRtl} />
+        <div className="flex flex-col mt-20 lg:mt-0 w-full">
+          {/* 2. Hero Section */}
+          <Hero isRtl={isRtl} fadeIn={fadeIn} staggerContainer={staggerContainer} tour={heroTour} />
+
+          <TourismServices isRtl={isRtl} tour={tour} />
 
           <FeaturedEvents isRtl={isRtl} />
           
           <FounderVisionSection isRtl={isRtl} />
 
-        
+        </div>
 
-          </div>
       </Layout>
     </>
   );
