@@ -221,6 +221,9 @@ export default function TourismServices({ isRtl = false, tour }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
 
+  console.log(tour);
+  
+
   const navigate = useNavigate();
 
   const langKey = isRtl ? 'ar' : 'en';
@@ -503,7 +506,8 @@ export default function TourismServices({ isRtl = false, tour }) {
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
           isRtl={isRtl}
-          heroTour={heroTour} />
+          heroTour={heroTour} 
+          tour={tour}/>
       )}
 
       <AnimatePresence>

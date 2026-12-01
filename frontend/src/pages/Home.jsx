@@ -70,12 +70,14 @@ export default function Home() {
   const [tour, setTour] = useState([]);
   const [heroTour, setHeroTour] = useState(null)
   const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState([]);
 
 
   const API_URL = import.meta.env.VITE_API_URL;
 
 
   useEffect(() => {
+    console.log("EFFECT TRIGGERED. API_URL is:", API_URL); // Add this line
 
     const fetchTour = async () => {
 
@@ -96,14 +98,33 @@ export default function Home() {
       }
     }
 
+
+    const fetchEvents = async () => {
+      try {
+        // const response = await axios.post(`${API_URL}/admin/add-translated-events`, newEvent);
+        const response = await axios.get(`${API_URL}/admin/all-events`)
+
+        console.log(response);
+
+
+        if(response.status === 200) {
+          setEvents(response.data);
+          // setLoading(false);
+        } 
+
+      } catch (error) {
+        console.log('Error when trying to fetch tours from database', error);
+        
+      }
+    }
+
     fetchTour()
 
+    fetchEvents();
 
   }, [])
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
-
-  
 
   const schemaData = {
     '@context': 'https://schema.org',
@@ -116,6 +137,9 @@ export default function Home() {
     'areaServed': 'Worldwide',
     'inLanguage': lang
   };
+
+  console.log(events);
+  
 
 
   if(loading) {
@@ -155,9 +179,9 @@ export default function Home() {
           {/* 2. Hero Section */}
           <Hero isRtl={isRtl} fadeIn={fadeIn} staggerContainer={staggerContainer} tour={heroTour} />
 
-          <TourismServices isRtl={isRtl} tour={tour} />
+          <TourismServices isRtl={isRtl} tour={heroTour} />
 
-          <FeaturedEvents isRtl={isRtl} />
+          <FeaturedEvents isRtl={isRtl} events={events}/>
           
           <FounderVisionSection isRtl={isRtl} />
 

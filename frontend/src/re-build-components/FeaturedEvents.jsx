@@ -143,11 +143,17 @@ const FEATURED_EVENTS = [
 
 // original background : bg-neutral-50/50
 
-export default function FeaturedEvents({ isRtl = false }) {
+export default function FeaturedEvents({ isRtl = false, events }) {
+
+
   const [activeModal, setActiveModal] = useState(null); // { type: 'about' | 'book', event: Object }
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [isOpenModal, setIsOpenModal] = useState(false)
+  const [selectedEvent, setSelectedEvent] = useState(null)
 
+
+  console.log(events);
+  
 
   const langKey = isRtl ? 'ar' : 'en';
 
@@ -163,6 +169,8 @@ export default function FeaturedEvents({ isRtl = false }) {
   const openModal = (type, event) => {
     setBookingSuccess(false);
     setActiveModal({ type, event });
+    console.log(event);
+    
   };
 
   const closeModal = () => {
@@ -170,9 +178,10 @@ export default function FeaturedEvents({ isRtl = false }) {
     setBookingSuccess(false);
   };
 
-  const openAboutModal = () => {
+  const openAboutModal = (event) => {
     setIsOpenModal(true);
-    console.log('123');
+    console.log(event);
+    setSelectedEvent(event);
     
   }
 
@@ -214,7 +223,7 @@ export default function FeaturedEvents({ isRtl = false }) {
 
         {/* Events Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {FEATURED_EVENTS.map((evt) => (
+          {events.map((evt) => (
             <motion.div
               key={evt.id}
               whileHover={evt.comingSoon ? {} : { y: -4 }}
@@ -243,13 +252,13 @@ export default function FeaturedEvents({ isRtl = false }) {
                 <div>
                   <div className="relative md:h-70 h-80 w-full overflow-hidden bg-neutral-100">
                     <img 
-                      src={evt.image} 
+                      src={evt.cover_image} 
                       alt={evt.title[langKey]}
                       className="w-full h-full object-cover" 
                     />
-                    <span className="absolute top-3 start-3 bg-white/90 backdrop-blur-md text-gold text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+                    {/* <span className="absolute top-3 start-3 bg-white/90 backdrop-blur-md text-gold text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
                       {evt.category[langKey]}
-                    </span>
+                    </span> */}
                   </div>
 
                   {/* Card Body */}
@@ -257,7 +266,7 @@ export default function FeaturedEvents({ isRtl = false }) {
                     <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-neutral-500 mb-3">
                       <span className="flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-gold" />
-                        {evt.date[langKey]}
+                        {evt.event_date[langKey]}
                       </span>
                       <span className="flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-gold" />
@@ -280,7 +289,7 @@ export default function FeaturedEvents({ isRtl = false }) {
                   <button
                     type="button"
                     // onClick={() => openModal('about', evt)}
-                    onClick={openAboutModal}
+                    onClick={() => openAboutModal(evt)}
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full border border-neutral-200 hover:border-forestGreen bg-white text-neutral-800 text-xs sm:text-sm font-semibold cursor-pointer transition-all duration-300 ease-in-out"
                   >
                     <Info className="w-4 h-4 text-gold" />
@@ -536,12 +545,15 @@ export default function FeaturedEvents({ isRtl = false }) {
           </div>
         )}
 
+        {/* About model logic */}
         {isOpenModal && 
         <EventDetailsModal 
           event={MODAL_EVENT}
           isOpen={isOpenModal}
           onClose={() => setIsOpenModal(false)}
-          isRtl={isRtl}/>}
+          isRtl={isRtl}
+          fetchedEvent={selectedEvent}
+          />}
       </AnimatePresence>
 
       

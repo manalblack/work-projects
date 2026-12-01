@@ -13,8 +13,10 @@ const TEST_IMAGES = [
   "/red-area-cart.jpeg"
 ];
 
-export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = false }) {
+export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = false, fetchedEvent }) {
   if (!event) return null;
+
+  console.log('EventDetailsModal fetchedEvent:', fetchedEvent);
 
   // Derive images list from event props or fallback test array
   const images = (event.images && event.images.length > 0) 
@@ -46,6 +48,14 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
     close: isRtl ? 'إغلاق' : 'Close',
     bookAction: isRtl ? 'احجز تذكرتك / كشكك الآن' : 'Book Ticket / Stall',
   };
+
+  const formatNaira = (amount) => {
+    if (isNaN(amount) || amount === null) return '0';
+    
+    return Number(amount).toLocaleString('en-NG', {
+      maximumFractionDigits: 0,
+    });
+  }
 
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const LeftNavIcon = isRtl ? ChevronRight : ChevronLeft;
@@ -84,7 +94,8 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
               <AnimatePresence mode="wait">
                 <motion.img
                   key={currentImageIndex}
-                  src={images[currentImageIndex]}
+                  // src={images[currentImageIndex]}
+                  src={fetchedEvent.cover_image}
                   alt={typeof event.title === 'object' ? event.title[isRtl ? 'ar' : 'en'] : event.title}
                   initial={{ opacity: 0, scale: 1.05 }}
                   animate={{ opacity: 0.85, scale: 1 }}
@@ -94,16 +105,15 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
                   drag={images.length > 1 ? "x" : false}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
-                  onDragEnd={(e, { offset, velocity }) => {
-                    const swipeThreshold = 50; // Minimum px distance needed to trigger swipe
-                    if (offset.x < -swipeThreshold) {
-                      // Swiped left
-                      isRtl ? handlePrevImage() : handleNextImage();
-                    } else if (offset.x > swipeThreshold) {
-                      // Swiped right
-                      isRtl ? handleNextImage() : handlePrevImage();
-                    }
-                  }}
+                  // onDragEnd={(e, { offset, velocity }) => {
+                  //   const swipeThreshold = 50; 
+                  //   if (offset.x < -swipeThreshold) {
+                  //     isRtl ? handlePrevImage() : handleNextImage();
+                  //   } else if (offset.x > swipeThreshold) {
+                      
+                  //     isRtl ? handleNextImage() : handlePrevImage();
+                  //   }
+                  // }}
                   className="w-full h-full object-cover"
                 />
               </AnimatePresence>
@@ -145,7 +155,8 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
 
                 {/* Dots Positioned Cleanly Above Content */}
                 <div className="absolute bottom-16 sm:bottom-20 inset-x-0 flex items-center justify-center gap-1.5 z-20">
-                  {images.map((_, idx) => (
+                  {/* ASK THE CLIENT IF HE WANTS TO ADD A MULTI */}
+                  {/* {images.map((_, idx) => (
                     <button
                       key={idx}
                       onClick={() => setCurrentImageIndex(idx)}
@@ -155,7 +166,7 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
                           : 'w-1.5 bg-white/50 hover:bg-white/80'
                       }`}
                     />
-                  ))}
+                  ))} */}
                 </div>
               </>
             )}
@@ -165,18 +176,21 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-semibold text-gold mb-1">
                   <div className="flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-gold shrink-0" />
-                    <span>{typeof event.date === 'object' ? event.date[isRtl ? 'ar' : 'en'] : event.date}</span>
+                    {/* <span>{typeof fetchedEvent.event_date === 'object' ? event.date[isRtl ? 'ar' : 'en'] : event.date}</span> */}
+                    {fetchedEvent.event_date}
                   </div>
                   <span className="hidden sm:inline">•</span>
                   <div className="flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-gold shrink-0" />
                     <span className="truncate max-w-[160px] sm:max-w-none">
-                      {typeof event.venue === 'object' ? event.venue[isRtl ? 'ar' : 'en'] : event.venue}
+                      {/* {typeof event.venue === 'object' ? event.venue[isRtl ? 'ar' : 'en'] : event.venue} */}
+                      {isRtl ? fetchedEvent.location['ar'] : fetchedEvent.location['en']}
                     </span>
                   </div>
                 </div>
                 <h3 className="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-                  {typeof event.title === 'object' ? event.title[isRtl ? 'ar' : 'en'] : event.title}
+                  {/* {typeof event.title === 'object' ? event.title[isRtl ? 'ar' : 'en'] : event.title} */}
+                  {isRtl ? fetchedEvent.title['ar'] : fetchedEvent.title['en']}
                 </h3>
               </div>
             </div>
@@ -192,7 +206,8 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
                   {t.eventDescription}
                 </h4>
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                  {t.eventExplanation}
+                  {/* {t.eventExplanation} */}
+                  {isRtl ? fetchedEvent.description['ar'] : fetchedEvent.description['en']}
                 </p>
               </div>
 
@@ -222,7 +237,7 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-200">
                       <span className="text-base font-extrabold text-forestGreen">
-                        {event.regularPrice || '₦2,000'}
+                        ₦{formatNaira(fetchedEvent.regular_price)}
                       </span>
                     </div>
                   </div>
@@ -246,7 +261,7 @@ export default function EventDetailsModal ({ isOpen, onClose, event, isRtl = fal
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-amber-100">
                       <span className="text-base font-extrabold text-forestGreen">
-                        {event.vipPrice || '₦5,000'}
+                        ₦{formatNaira(fetchedEvent.vip_price)}
                       </span>
                     </div>
                   </div>
