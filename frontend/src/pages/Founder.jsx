@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
 import { FaWhatsapp, FaTiktok, FaInstagram } from "react-icons/fa";
 import axios from 'axios';
 import MiniLoading from '../components/admin-components/MiniLoading';
-
+import Loading from '../components/Loading';
 
 const content = {
   en: {
@@ -125,10 +125,40 @@ const content = {
 
 export default function Founder() {
 
+  const [founder, setFounder] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
   const t = content[lang];
+
+  const API_URL = import.meta.env.VITE_API_URL;
+
+
+  useEffect(() => {
+    console.log("EFFECT TRIGGERED. API_URL is:", API_URL); // Add this line
+
+    const fetchFounder = async () => {
+
+      try {
+        // const response = await axios.post(`${API_URL}/admin/add-translated-events`, newEvent);
+        const response = await axios.get(`${API_URL}/admin/founder`)
+
+        console.log(response);
+
+        if(response.status === 200) {
+          setFounder(response.data[0]);
+          setLoading(false);
+        } 
+      } catch (error) {
+        console.log('Error when trying to fetch tours from database', error);
+        
+      }
+    }
+
+    fetchFounder();
+
+  }, []);
 
 
   const fadeInUp = {
@@ -146,6 +176,10 @@ export default function Founder() {
       }
     }
   };
+
+  if(loading) {
+    return <Loading />
+  }
 
 
   return (
@@ -180,11 +214,13 @@ export default function Founder() {
               </motion.div>
               
               <motion.h1 variants={fadeInUp} className="text-4xl text-gold sm:text-5xl lg:text-6xl tracking-tight font-medium leading-tight">
-                {t.founderNameFirst} <span className="italic font-normal text-slate-00">{t.founderNameLast}</span>
+                {/* {t.founderNameFirst} <span className="italic font-normal text-slate-00">{t.founderNameLast}</span> */}
+                {isRtl ? founder.name['ar'] : founder.name['en']}
               </motion.h1>
 
               <motion.p variants={fadeInUp} className="text-xs uppercase  text-white font-bold font-arabic">
-                {t.title}
+                {/* {t.title} */}
+                {isRtl ? founder.header['ar'] : founder.header['en']}
               </motion.p>
 
               <motion.p variants={fadeInUp} className="text-gold font- text-lg sm:text-xl text-editorial-dark font-light leading-relaxed max-w-xl">
@@ -249,7 +285,7 @@ export default function Founder() {
                   <h3 className="text-xs uppercase font-bold text-gold tracking-wider mb-1">
                     {isRtl ? 'الوصف' : 'Description'}
                   </h3>
-                  <p className='text-white'>{t.description}</p>
+                  <p className='text-white'>{isRtl? founder.description['ar'] : founder.description['en']}</p>
                 </div>
 
                 {/* <div>
@@ -270,7 +306,7 @@ export default function Founder() {
                 className="p-5 rounded-xl bg-white border border-white shadow-sm"
               >
                 <blockquote className="font-serif text-base text-forestGreen italic font-normal leading-snug">
-                  {t.axiomQuote}
+                  {isRtl ? founder.founder_quote['ar'] : founder.founder_quote['en']}
                 </blockquote>
                 <span className="block text-[11px] uppercase font-bold text-black tracking-wider mt-2">
                   — {t.founderNameFirst} {t.founderNameLast}
@@ -286,7 +322,7 @@ export default function Founder() {
 
               {/* Press Grid */}
               <div className="grid grid-cols-2 gap-3">
-                {t.press.map((p, i) => (
+                {founder.partnerships.map((p, i) => (
                   <motion.div 
                     key={i}
                     // whileHover={{ y: -1 }}
@@ -294,11 +330,13 @@ export default function Founder() {
                     transition={{ duration: 0.2 }}
                     className="p-3 bg-white rounded-lg border border-gold text-xs shadow-sm">
                     <div className='bg-amber-00 w-1/2 flex gap-2 items-center'>
-                      <img src={p.image} alt="" 
+                      <img src={p.brand_image} alt="" 
                       className='size-10'/>
-                      <span className="font-bold text-gold block mb-0.5">{p.outlet}</span>
+                      <span className="font-bold text-gold block mb-0.5">{isRtl ? p.brand_name['ar'] : p.brand_name['en']}</span>
                     </div>
-                    <p className="font-medium text-forestGreen text-[11px] line-clamp-2">{p.title}</p>
+                    <p className="font-medium text-forestGreen text-[11px] line-clamp-2">
+                      "{isRtl ? p.role['ar'] : p.role['en']}"
+                    </p>
                   </motion.div>
                 ))}
               </div>

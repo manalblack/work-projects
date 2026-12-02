@@ -276,7 +276,7 @@ export default function TourInfoModal({heroTour, isModalOpen, setIsModalOpen, is
                                 <div>
                                     <PriceOption 
                                     tourName={heroTour.title}
-                                    price={`₦${tour.late_booking['en']} -- SAR${tour.late_booking['sar']}`}
+                                    price={`₦${tour.late_booking['ngn']} -- SAR${tour.late_booking['sar']}`}
                                     packageType={isRtl? 'الحجز المتأخر للفرد' : 'Early birds'}
                                     currency='$' />
                                 </div>
