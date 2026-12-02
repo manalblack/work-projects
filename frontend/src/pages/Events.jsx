@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Layout from '../layouts/Layout';
 import { CircleCheck, Link } from 'lucide-react';
@@ -6,12 +6,7 @@ import {Link as NavLink} from 'react-router-dom'
 import { useLanguage } from '../hooks/LanguageContext';
 import PreviousEventsSection from '../re-build-components/PreviousEvntsSection';
 import EventDetailsModal from '../re-build-components/EventDetailsModal';
-
-/*
-
-  Change the button text and make it all redirect to the contact page
-
-*/
+import axios from 'axios';
 
 
 // Event Data isolated into English and Arabic datasets
@@ -258,26 +253,6 @@ const UI_TEXT = {
   },
 };
 
-// Framer Motion Variants
-// const containerVariants = {
-//   hidden: { opacity: 0 },
-//   visible: { opacity: 1, transition: 1.5 },
-// };
-
-// const cardVariants = {
-//   hidden: { opacity: 0, y: 28 },
-//   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-//   exit: { opacity: 0, y: -20, transition: { duration: 0.3 } },
-// };
-
-// const fadeIn = {
-//   hidden: { opacity: 0, y: 12 },
-//   visible: { 
-//     opacity: 1, 
-//     y: 0, 
-//     transition: { duration: 1, ease: [0.21, 0.47, 0.32, 0.98] } 
-//   }
-// };
 
 // Container variant with child staggering
 const containerVariants = {
@@ -333,6 +308,8 @@ export default function EventsAndCommissionPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   // const [currentLang, setCurrentLang] = useState(lang);
   const [aboutEventModal, setAboutEventModal] = useState(false)
+  const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
@@ -340,16 +317,37 @@ export default function EventsAndCommissionPage() {
 
   const currentEvents = EVENTS_DATA[lang];
 
- 
+  const API_URL = import.meta.env.VITE_API_URL;
 
-  // const isRtl = currentLang === 'ar';
+  useEffect(() => {
 
-  // const toggleLanguage = (newLang) => {
-  //   setCurrentLang(newLang);
-  // };
+    console.log("EFFECT TRIGGERED. API_URL is:", API_URL); // Add this line
+    const fetchEvents = async () => {
+      try {
+        // const response = await axios.post(`${API_URL}/admin/add-translated-events`, newEvent);
+        const response = await axios.get(`${API_URL}/admin/all-events`)
 
-  const handleAboutEventModal = () => {
+        console.log(response);
+
+
+        if(response.status === 200) {
+          setEvents(response.data);
+          // setLoading(false);
+        } 
+
+      } catch (error) {
+        console.log('Error when trying to fetch tours from database', error);
+        
+      }
+    }
+
+    fetchEvents();
+
+  }, []);
+
+  const handleAboutEventModal = (event) => {
     setAboutEventModal(true)
+    setSelectedEvent(event);
   }
 
   return (
@@ -408,7 +406,7 @@ export default function EventsAndCommissionPage() {
                 // viewport={{ once: true, amount: 0.15 }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-8"
               >
-                {currentEvents.map((event) => (
+                {events.map((event) => (
                   <motion.div
                     key={event.id}
                     variants={cardVariants}
@@ -419,7 +417,7 @@ export default function EventsAndCommissionPage() {
                     {/* ========================================================= */}
                     {/* FULL-CARD BLUR OVERLAY FOR COMING SOON EVENTS             */}
                     {/* ========================================================= */}
-                    {event.comingSoon && (
+                    {/* {event.comingSoon && (
                       <div className="absolute inset-0 z-30 bg-black/45 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center select-none">
                         <div className="bg-neutral-900/90 border border-amber-400/40 text-amber-400 font-extrabold text-sm uppercase tracking-widest px-6 py-3 rounded-full shadow-2xl backdrop-blur-xl">
                           {isRtl ? 'قريباً' : 'Coming Soon'}
@@ -428,7 +426,7 @@ export default function EventsAndCommissionPage() {
                           {isRtl ? 'هذه الفعالية ستكون متاحة قريباً' : 'This event will be available soon'}
                         </p>
                       </div>
-                    )}
+                    )} */}
 
                     {/* ========================================================= */}
                     {/* CARD CONTENT (BLURRED OUT WHEN COMING SOON IS TRUE)       */}
@@ -441,34 +439,34 @@ export default function EventsAndCommissionPage() {
                             whileHover={event.comingSoon ? {} : { scale: 1.08 }}
                             transition={{ duration: 0.6, ease: 'easeOut' }}
                             alt={event.title}
-                            src={event.image}
+                            src={event.cover_image}
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
 
                           <div className="absolute top-4 start-4 flex gap-2">
                             <span className="md:px-3 px-0.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-slate-900 font-bold text-xs shadow-sm flex items-center gap-1.5">
-                              <span>{event.flag}</span>
+                              {/* <span>{event.flag}</span> */}
                               <span>{event.regionName}</span>
                             </span>
                           </div>
 
                           <div className="absolute bottom-3 start-4 end-4 flex items-center justify-between text-white text-xs">
                             <span className="font-medium bg-black/40 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1">
-                              <span>{event.date}</span>
+                              <span>{event.event_date}</span>
                             </span>
                           </div>
                         </div>
 
                         <div className="p-6">
                           <div className="text-xs text-gold uppercase tracking-wider font-semibold mb-2">
-                            {event.venue}
+                            {isRtl ? event.location['ar'] : event.location['en']}
                           </div>
                           <h3 className="text-xl font-bold text-forestGreen transition-colors leading-snug">
-                            {event.title}
+                            {isRtl ? event.title['ar'] : event.title['en']}
                           </h3>
                           <p className="mt-3 text-slate-400 text-sm leading-relaxed">
-                            {event.description}
+                            {isRtl ? event.description['ar'] : event.description['en']}
                           </p>
                         </div>
                       </div>
@@ -477,7 +475,7 @@ export default function EventsAndCommissionPage() {
                       <div className="p-6 space-y-2.5 border-t border-slate-100 pt-5">
                         <motion.button
                           // whileTap={{ scale: 0.98 }}
-                          onClick={handleAboutEventModal}
+                          onClick={() => handleAboutEventModal(event)}
                           className="w-full py-2.5 px-4 rounded-xl border bg-white text-forestGreen border-forestGreen hover:bg-forestGreen hover:text-white font-bold text-xs tracking-wide flex items-center justify-between shadow-sm transition-all duration-300 ease-in-out cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
@@ -513,7 +511,9 @@ export default function EventsAndCommissionPage() {
       event={FEATURED_EVENT}
       isOpen={aboutEventModal}
       onClose={() => setAboutEventModal(false)}
-      isRtl={isRtl}/>}
+      isRtl={isRtl}
+      fetchedEvent={selectedEvent}
+    />}
     </Layout>
   );
 }

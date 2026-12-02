@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Globe,
@@ -34,6 +34,7 @@ import { Link as NavLink } from 'react-router-dom';
 import emailjs from '@emailjs/browser';
 import { useLanguage } from '../hooks/LanguageContext';
 import TourInfoModal from '../re-build-components/TourInfoModal';
+import axios from 'axios';
 
 
 const EXPEDITIONS = [
@@ -213,6 +214,35 @@ export default function ToursAndServices() {
   const [status, setStatus] = useState(null);
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
+
+
+   const API_URL = import.meta.env.VITE_API_URL;
+
+
+  useEffect(() => {
+    console.log("EFFECT TRIGGERED. API_URL is:", API_URL); // Add this line
+
+    const fetchTour = async () => {
+
+      try {
+        // const response = await axios.post(`${API_URL}/admin/add-translated-events`, newEvent);
+        const response = await axios.get(`${API_URL}/admin/all-tours`)
+
+        console.log(response);
+
+        // if(response.status === 200) {
+        //   setTour(response.data);
+        //   setHeroTour(response.data[0])
+        //   setLoading(false);
+        // } 
+      } catch (error) {
+        console.log('Error when trying to fetch tours from database', error);
+        
+      }
+    }
+
+    fetchTour()
+  }, []);
 
   // Use this fo phase one of the project only.
   const heroTour = {

@@ -122,7 +122,7 @@ export default function Home() {
 
     fetchEvents();
 
-  }, [])
+  }, []);
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
