@@ -7,6 +7,7 @@ import { useLanguage } from '../hooks/LanguageContext';
 import PreviousEventsSection from '../re-build-components/PreviousEvntsSection';
 import EventDetailsModal from '../re-build-components/EventDetailsModal';
 import axios from 'axios';
+import Loading from '../components/Loading';
 
 
 // Event Data isolated into English and Arabic datasets
@@ -186,7 +187,7 @@ const EVENTS_DATA = {
   
 };
 
- const FEATURED_EVENT = 
+const FEATURED_EVENT = 
   {
     id: 'evt-1',
     title: 'Red Area',
@@ -200,7 +201,7 @@ const EVENTS_DATA = {
     image: '/red-area-character.jpeg',
     description: 'An extraordinary day filled with red lighting, music, and dancing, attended by artists and social media influencers.',
     comingSoon: false,
-  }
+}
   
 
 // UI Translations map for static interface labels
@@ -266,6 +267,7 @@ const containerVariants = {
   },
 };
 
+
 // Individual Card / Item variant with slide-up motion
 const cardVariants = {
   hidden: { 
@@ -287,6 +289,7 @@ const cardVariants = {
   },
 };
 
+
 // Generic Fade & Slide-In for single sections or headers
 const fadeIn = {
   hidden: { 
@@ -304,12 +307,14 @@ const fadeIn = {
 };
 
 
+
 export default function EventsAndCommissionPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   // const [currentLang, setCurrentLang] = useState(lang);
   const [aboutEventModal, setAboutEventModal] = useState(false)
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
@@ -332,7 +337,7 @@ export default function EventsAndCommissionPage() {
 
         if(response.status === 200) {
           setEvents(response.data);
-          // setLoading(false);
+          setLoading(false);
         } 
 
       } catch (error) {
@@ -348,6 +353,11 @@ export default function EventsAndCommissionPage() {
   const handleAboutEventModal = (event) => {
     setAboutEventModal(true)
     setSelectedEvent(event);
+  }
+
+
+  if(loading) {
+    return <Loading />
   }
 
   return (

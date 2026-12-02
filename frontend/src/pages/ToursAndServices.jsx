@@ -209,14 +209,18 @@ export default function ToursAndServices() {
     user_email: '',
     message: ''
   });
-  const formRef = useRef();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
+  const [tours, setTours] = useState([]);
+  const [selectedTour, setSelectedTour] = useState(null);
+  const formRef = useRef();
+
+ 
 
   const { lang, toggleLanguage, isRtl } = useLanguage();
 
 
-   const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL;
 
 
   useEffect(() => {
@@ -230,11 +234,11 @@ export default function ToursAndServices() {
 
         console.log(response);
 
-        // if(response.status === 200) {
-        //   setTour(response.data);
-        //   setHeroTour(response.data[0])
-        //   setLoading(false);
-        // } 
+        if(response.status === 200) {
+          setTours(response.data);
+          // setHeroTour(response.data[0])
+          // setLoading(false);
+        } 
       } catch (error) {
         console.log('Error when trying to fetch tours from database', error);
         
@@ -292,9 +296,13 @@ export default function ToursAndServices() {
 
 
 
-    const handleInfoModal = () => {
-      setIsModalOpen(true)
-    }
+  const handleInfoModal = (t) => {
+    setIsModalOpen(true);
+    console.log(t);
+    
+    setSelectedTour(t);
+
+  }
 
     // TODO: fix the zoho mail for this function to work
   const handleInquirySubmit = (e) => {
@@ -324,6 +332,14 @@ export default function ToursAndServices() {
         }
       );
   };
+
+  const formatNaira = (amount) => {
+    if (isNaN(amount) || amount === null) return '0';
+    
+    return Number(amount).toLocaleString('en-NG', {
+      maximumFractionDigits: 0,
+    });
+  }
 
   
 
@@ -507,7 +523,7 @@ export default function ToursAndServices() {
 
         {/* Expeditions Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-          {filteredExpeditions.map((exp) => (
+          {tours.map((exp) => (
             <div 
               key={exp.id}
               className="relative bg-white rounded-xl border border-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
@@ -533,8 +549,8 @@ export default function ToursAndServices() {
                 <div>
                   <div className="relative w-full md:h-64 h-75 overflow-hidden bg-slate-900">
                     <img 
-                      src={exp.image} 
-                      alt={exp.title[lang]} 
+                      src={exp.cover_image} 
+                      alt={isRtl ? exp.title['ar'] : exp.title['en']} 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
@@ -542,39 +558,40 @@ export default function ToursAndServices() {
                     <div className="absolute top-4 left-4">
                       <span className="px-3 py-1 rounded-full bg-white backdrop-blur-md text-forestGreen font-bold text-xs shadow-sm flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-gold" />
-                        {exp.corridorName[lang]}
+                        {/* {exp.corridorName[lang]} */}
+                        {isRtl ? exp.location['ar'] : exp.location['en']}
                       </span>
                     </div>
 
                     <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white text-xs">
                       <span className="font-medium bg-black/40 px-2.5 py-1 rounded-md backdrop-blur-sm flex items-center gap-1.5">
                         <PlaneTakeoff className="w-3.5 h-3.5 text-gold" />
-                        {exp.tag[lang]}
+                        {/* {exp.tag[lang]} */}
                       </span>
                       <span className="font-medium bg-black/40 px-2.5 py-1 rounded-md backdrop-blur-sm">
-                        {exp.capacity[lang]}
+                        {/* {exp.capacity[lang]} */}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-6">
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-2 font-semibold">
-                      <span className="text-forestGreen uppercase tracking-wider">{exp.subTitle[lang]}</span>
+                      {/* <span className="text-forestGreen uppercase tracking-wider">{exp.subTitle[lang]}</span> */}
                     </div>
 
                     <h3 className="text-xl font-bold text-gold group-hover:text-gold/80 transition-colors leading-snug font-serif">
-                      {exp.title[lang]}
+                      { isRtl ? exp.title['ar'] : exp.title['en'] }
                     </h3>
 
                     <p className="mt-3 text-slate-600 text-sm leading-relaxed">
-                      {exp.description[lang]}
+                      {isRtl ? exp.description['ar'] : exp.description['en']}
                     </p>
 
                     <div className="mt-4 space-y-2 border-t border-slate-100 pt-3">
-                      {exp.features.map((feat, idx) => (
+                      {exp.inclusions.map((feat, idx) => (
                         <div key={idx} className="flex items-center gap-2 text-xs text-slate-700">
                           <CheckCircle2 className="w-4 h-4 text-gold shrink-0" />
-                          <span>{feat[lang]}</span>
+                          <span>{isRtl ? feat['ar'] : feat['en']}</span>
                         </div>
                       ))}
                     </div>
@@ -587,16 +604,18 @@ export default function ToursAndServices() {
                       {isRtl ? 'التكلفة' : 'Cost'}
                     </span>
                     <span className="font-extrabold text-md text-slate-900">
-                      {isRtl ? `ابتداءً من ${exp.price}` : `From ${exp.price}`}
+                      {isRtl ? `ابتداءً من ${exp.early_birds['sar']}` : `From ${formatNaira(exp.early_birds['ngn'])} NGN`}
                     </span>
                     <span className="text-xs text-slate-500">{isRtl ? ' / ضيف' : ' / guest'}</span>
                   </div>
 
                   <div className="flex flex-col items-center gap-4">
-                    <button onClick={handleInfoModal}
+
+                    <button onClick={() => handleInfoModal(exp)}
                       className='text-sm bg-forestGreen text-white px-3.5 font-semibold py-0.5 rounded-full border border-forestGreen hover:bg-white hover:text-forestGreen active:scale-85 transition-all duration-300 ease-in-out'>
                       {isRtl ? 'التفاصيل' : 'Details'}
                     </button>
+
                     <button className='text-sm bg-forestGreen text-white px-3.5 font-semibold py-0.5 rounded-full border border-forestGreen hover:bg-white hover:text-forestGreen active:scale-85 transition-all duration-300 ease-in-out'>
                       <NavLink to='/contact'>
                         {isRtl ? 'التواصل' : 'Contact'}
@@ -858,7 +877,8 @@ export default function ToursAndServices() {
         heroTour={heroTour}
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
-        isRtl={isRtl} />
+        isRtl={isRtl} 
+        tour={selectedTour}/>
       }
       </section>
 

@@ -367,11 +367,11 @@ export default function FeaturedEvents({ isRtl = false, events }) {
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-neutral-500">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-gold" />
-                      {activeModal.event.date[langKey]}
+                      {activeModal.event.event_date[langKey]}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-gold" />
-                      {activeModal.event.time[langKey]}
+                      {activeModal.event.event_time[langKey]}
                     </span>
                   </div>
                 </div>
@@ -485,10 +485,10 @@ export default function FeaturedEvents({ isRtl = false, events }) {
                           <span className="text-xs font-bold">{isRtl ? 'سعر التذكرة' : 'Ticket Price'}</span>
                           <div className='flex flex-col'>
                             <span className="text-lg font-extrabold">
-                              Regular --- {activeModal.event.regularPrice}
+                              Regular --- {activeModal.event.regular_price}
                             </span>
                             <span className="text-lg font-extrabold">
-                              VIP --- {activeModal.event.vipPrice}
+                              VIP --- {activeModal.event.vip_price}
                             </span>
                           </div>
 
