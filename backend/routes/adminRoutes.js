@@ -305,6 +305,8 @@ router.get('/retrieve-event/:id', async (req, res) => {
 
 });
 
+
+
 router.patch('/edit-event/:eventId', async (req, res) => {
 
     console.log('editing route hit');
@@ -316,7 +318,6 @@ router.patch('/edit-event/:eventId', async (req, res) => {
     console.log(eventId);
 
     console.log(updatedEvent);
-    
     
    try {
 
@@ -627,7 +628,6 @@ router.delete('/delete-tour/:tourId', async (req, res) => {
 });
 
 
-
 router.get('/founder', async (req, res) => {
 
     console.log('fetching founder info')
@@ -648,6 +648,7 @@ router.get('/founder', async (req, res) => {
         console.log('error when fetching tours from database', error)
     }
 })
+
 
 router.patch('/update-founder/:userId', async (req, res) => {
 
