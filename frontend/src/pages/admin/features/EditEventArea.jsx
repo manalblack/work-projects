@@ -274,9 +274,12 @@ export default function EditEventArea() {
       // const fileName = `eventImage-${imageFile.name}`
 
       if(imageFile) {
+        const ext = imageFile.name.includes('.') ? imageFile.name.split('.').pop().toLowerCase() : 'bin'
+        const path = `${crypto.randomUUID()}.${ext}`
+
 
         // const fileName = `eventImage-${imageFile.name}`;
-        const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
+        const fileName = `eventImage-${Date.now()}-${path}`;
 
         const { data, error } = await supabase.storage
         .from('events_images')
