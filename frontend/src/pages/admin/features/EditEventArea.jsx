@@ -31,6 +31,12 @@ import {
 
 // keep testing 
 
+/* BUGS TO FIX ASAP:
+
+1- make the edited image name uuid/ the current setup is causing an error
+2- 
+
+*/ 
 
 
 export default function EditEventArea() {
@@ -247,6 +253,7 @@ export default function EditEventArea() {
     const updateEvent = async () => {
 
       console.log(imageFile);
+
       console.log(eventId);
       
 
@@ -257,14 +264,15 @@ export default function EditEventArea() {
       // const updatedTime = eventDate.toTimeString().split(' ')[0].slice(0, 5); // "18:30"
       
       // 2 Process image file 
-      let imageUrlToSave = imagePreview;
+      let imageUrlToSave = imageFile
       // TODO: FIX THE IMAGE UPLOAD PART IT'S ONLY WORKING WITH NEW IMAGES AND NOT THE EXISTING ONE.
 
       // const fileName = `eventImage-${imageFile.name}`
 
       if(imageFile) {
 
-        const fileName = `eventImage-${imageFile.name}`;
+        // const fileName = `eventImage-${imageFile.name}`;
+         const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
 
         const { data, error } = await supabase.storage
         .from('events_images')
@@ -273,6 +281,8 @@ export default function EditEventArea() {
         });
 
         if (error) throw error;
+
+        console.log('Image uploaded successfully:', data);
 
         // Get the public url to save image to database
         const { data: publicData } = supabase.storage
@@ -304,7 +314,7 @@ export default function EditEventArea() {
           total_tickets: Number(formData.totalTickets) || 0,
           vip_price: Number(formData.vipPrice) || 0,
           regular_price: Number(formData.regularPrice) || 0,
-          cover_image: imagePreview,
+          cover_image: imageUrlToSave,
         } 
 
         console.log(updatedEvent);

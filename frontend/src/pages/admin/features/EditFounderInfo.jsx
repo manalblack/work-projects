@@ -129,6 +129,9 @@ export default function EditFounderInfo() {
         // Handle both array response ([{...}]) and single object response ({...})
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
 
+        console.log(data);
+        
+
         if (data) {
           setFounderId(data.id);
 
