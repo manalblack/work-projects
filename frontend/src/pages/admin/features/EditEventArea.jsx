@@ -161,7 +161,11 @@ export default function EditEventArea() {
   
   const handelImageFile = async (e) => {
     const selectedFile = e.target.files[0];
+    // const ext = selectedFile.name.includes('.') ? selectedFile.name.split('.').pop().toLowerCase() : 'bin'
+    // const path = `${crypto.randomUUID()}.${ext}`
+
     if (selectedFile) {
+
       try {
         // Run compression right away in the background
         const finalCompressedFile = await compressImage(selectedFile);
@@ -272,7 +276,7 @@ export default function EditEventArea() {
       if(imageFile) {
 
         // const fileName = `eventImage-${imageFile.name}`;
-         const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
+        const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
 
         const { data, error } = await supabase.storage
         .from('events_images')
@@ -294,6 +298,9 @@ export default function EditEventArea() {
       }
 
     try {
+
+      console.log(imageUrlToSave);
+      
 
         // create a new object that contains all the updated event data to send it to db
         const updatedEvent = {

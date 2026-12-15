@@ -162,8 +162,12 @@ export default function AddEventArea() {
 
     try {
 
+      const ext = imageFile.name.includes('.') ? imageFile.name.split('.').pop().toLowerCase() : 'bin'
+      const path = `${crypto.randomUUID()}.${ext}`
+
       // Image handling logic
-      const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
+      // const fileName = `eventImage-${Date.now()}-${imageFile.name}`;
+      const fileName = `eventImage-${Date.now()}-${path}`;
 
       console.log('Image file', imageFile);
       
