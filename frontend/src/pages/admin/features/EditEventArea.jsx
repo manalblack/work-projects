@@ -268,7 +268,7 @@ export default function EditEventArea() {
       // const updatedTime = eventDate.toTimeString().split(' ')[0].slice(0, 5); // "18:30"
       
       // 2 Process image file 
-      let imageUrlToSave = imageFile
+      let imageUrlToSave = imageFile;
       // TODO: FIX THE IMAGE UPLOAD PART IT'S ONLY WORKING WITH NEW IMAGES AND NOT THE EXISTING ONE.
 
       // const fileName = `eventImage-${imageFile.name}`
@@ -324,7 +324,7 @@ export default function EditEventArea() {
           total_tickets: Number(formData.totalTickets) || 0,
           vip_price: Number(formData.vipPrice) || 0,
           regular_price: Number(formData.regularPrice) || 0,
-          cover_image: imageUrlToSave,
+          cover_image: imageUrlToSave || imagePreview,
         } 
 
         console.log(updatedEvent);
